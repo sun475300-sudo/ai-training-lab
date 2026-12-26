@@ -69,7 +69,7 @@ The [user guide](docs/사용설명서.md) (Korean) explains everything in detail
 
 ## Measured results
 
-These are long training runs with 64 characters (average of 3 runs; 3,000 generations for piano and typing, 1,000 for 2048). Conditions and original records are in [PR 1](https://github.com/sun475300-sudo/AI-Training-Lab/pull/1).
+These are long training runs with 64 characters (average of 3 runs; 3,000 generations for piano and typing, 1,000 for 2048). Conditions and original records are in [PR 1](https://github.com/sun475300-sudo/ai-training-lab/pull/1).
 
 | Task | Random | Supervised | Reinforcement |
 |---|---|---|---|
