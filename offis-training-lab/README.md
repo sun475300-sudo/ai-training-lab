@@ -11,7 +11,8 @@ Offis `Directory.ts`의 42개 직무 프로필을 기준으로 한 **업무 분�
 | 경로 | 내용 |
 |---|---|
 | `scripts/lab.py` | 42직무 파싱 → 합성 샘플 → 42헤드 로지스틱 → 평가 (한 파일) |
-| `results/metrics.json` | 전체 지표와 직무별 precision/recall, 기준선 비교 (`lab.py` 재실행 시 같은 수치 확인됨) |
+| `results/metrics.json` | 전체 지표(요약)와 키워드 기준선. `lab.py` 실행 시 재생성 |
+| `results/per_role_exam.csv` | 직무별 precision/recall/F1 (모의 시험, thr 0.15). 실행 시 생성 |
 | `results/confusion_matrix_exam.csv` | 모의 시험 혼동행렬, 희소 형식 (true,pred,count). 실행 시 생성 |
 | `tests/test_lab.py` | 42 ID 일치, 모의 시험 봉인, split 누수 없음, human_verified 0건 |
 | `requirements.txt` | numpy, scikit-learn |
@@ -53,7 +54,7 @@ feature 4,055차원, 2,000세대 상한에서 종료(최적 = 마지막 세대, 
 - 모의 시험은 사람이 쓴 문장이라 top-1 0.738로 떨어집니다. 키워드 기준선 0.690과 사실상
   차이가 없고, 22개는 임계값에 걸려 "확인 필요"로 남았습니다. 이 임계값은 검증으로
   고를 수 없었으므로 제품 기본값으로 삼기 전에 재검토가 필요합니다.
-- 42개 직무 중 22개는 모의 시험에서 한 번도 맞히지 못했습니다(`metrics.json`). 임계값을 끄면
+- 42개 직무 중 22개는 모의 시험에서 한 번도 맞히지 못했습니다(`per_role_exam.csv`). 임계값을 끄면
   macro F1은 0.683으로 올라가지만, 그때는 42건 모두에 직무가 배정됩니다.
 - 템플릿에 쓴 필드가 Directory 정의문 그대로여서, 학습과 모의 시험이 같은 어휘를 공유합니다.
   실제 사용자의 표현을 전혀 평가하지 못합니다.

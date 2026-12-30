@@ -50,4 +50,11 @@ def test_reported_metrics_are_flagged_synthetic():
     assert m["human_verified_count"] == 0
     assert m["heads"] == 42
     assert "합성" in m["disclaimer"]
-    assert {"val","internal_test","mock_exam"} <= set(m["metrics"])
+    assert {"val", "internal_test", "mock_exam"} <= set(m["metrics"])
+    assert "per_role" not in m["metrics"]["mock_exam"], "직무별 수치는 per_role_exam.csv에 둔다"
+
+    rows = (ROOT / "results" / "per_role_exam.csv").read_text(encoding="utf-8").strip().splitlines()
+    assert rows[0] == "role_id,precision,recall,f1"
+    assert len(rows) == 43  # 42직무 + 머리글
+    zero = sum(1 for r in rows[1:] if r.endswith(",0.0,0.0,0.0"))
+    assert zero == 22, f"recall 0 직무 수: {zero}"

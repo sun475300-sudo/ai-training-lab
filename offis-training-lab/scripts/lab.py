@@ -238,9 +238,16 @@ def main(src: str | None) -> None:
            "offis_commit": OFFIS_COMMIT, "directory_sha256": hashlib.sha256(text.encode()).hexdigest(),
            "heads": 42, "feature_dim": int(Xtr.shape[1]), "epochs": epochs, "best_epoch": model["epoch"],
            "max_epochs": MAX_EPOCHS, "human_verified_count": 0,
-           "metrics": {k: {kk: vv for kk, vv in v.items() if kk != "_cm"} for k, v in res.items()},
+           "metrics": {k: {kk: vv for kk, vv in v.items() if kk not in ("_cm", "per_role")}
+                       for k, v in res.items()},
            "keyword_baseline": base}
     (side / "metrics.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    with (side / "per_role_exam.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["role_id", "precision", "recall", "f1"])  # 모의 시험, thr=0.15 기준
+        for rid in ids:
+            v = res["mock_exam"]["per_role"][rid]
+            w.writerow([rid, v["precision"], v["recall"], v["f1"]])
     with (side / "confusion_matrix_exam.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["true", "pred", "count"])  # 희소 형식: 0이 아닌 칸만
