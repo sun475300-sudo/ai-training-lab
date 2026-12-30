@@ -3,4 +3,5 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 data/Directory.ts
+results/per_role_exam.csv
 results/confusion_matrix_exam.csv
