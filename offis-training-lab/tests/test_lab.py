@@ -1,0 +1,50 @@
+"""시험판 구조 점검: 42 ID 일치, 모의 시험 봉인, split 누수 없음, human_verified 0건."""
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import lab  # noqa: E402
+
+
+def _profiles():
+    return lab.parse_profiles((ROOT / "data" / "Directory.ts").read_text(encoding="utf-8"))
+
+
+def test_42_ids_match_directory():
+    profiles = _profiles()
+    assert len(profiles) == 42
+    assert len({p["role_id"] for p in profiles}) == 42
+    assert {p["role_id"] for p in profiles} == set(lab.MOCK)
+    assert all(p["input"] and p["deliverable"] and p["review"] for p in profiles)
+
+
+def test_mock_exams_sealed():
+    samples, exams = lab.build(_profiles())
+    assert len(exams) == 42 and all(e["split"] == "exam" for e in exams)
+    assert all(e["sample_id"] == f"mock-{i:02d}" for i, e in enumerate(exams, 1))
+    assert not any(s["input"] in {e["input"] for e in exams} for s in samples)
+
+
+def test_no_split_leakage_by_family():
+    samples, _ = lab.build(_profiles())
+    fam: dict[str, set[str]] = {}
+    for s in samples:
+        fam.setdefault(s["scenario_family"], set()).add(s["split"])
+    assert all(len(v) == 1 for v in fam.values())
+
+
+def test_nothing_claims_human_verified():
+    samples, exams = lab.build(_profiles())
+    assert all(not r["human_verified"] for r in samples + exams)
+
+
+def test_reported_metrics_are_flagged_synthetic():
+    m = json.loads((ROOT / "results" / "metrics.json").read_text(encoding="utf-8"))
+    assert m["human_verified_count"] == 0
+    assert m["heads"] == 42
+    assert "합성" in m["disclaimer"]
+    assert {"val", "internal_test", "mock_exam"} <= set(m["metrics"])
