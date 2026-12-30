@@ -11,7 +11,7 @@ import lab  # noqa: E402
 
 
 def _profiles():
-    return lab.parse_profiles((ROOT / "data" / "Directory.ts").read_text(encoding="utf-8"))
+    return lab.parse_profiles(lab.directory_text())
 
 
 def test_42_ids_match_directory():
@@ -23,14 +23,16 @@ def test_42_ids_match_directory():
 
 
 def test_mock_exams_sealed():
-    samples, exams = lab.build(_profiles())
+    profiles = _profiles()
+    samples, exams = lab.build(profiles)
     assert len(exams) == 42 and all(e["split"] == "exam" for e in exams)
     assert all(e["sample_id"] == f"mock-{i:02d}" for i, e in enumerate(exams, 1))
     assert not any(s["input"] in {e["input"] for e in exams} for s in samples)
 
 
 def test_no_split_leakage_by_family():
-    samples, _ = lab.build(_profiles())
+    profiles = _profiles()
+    samples, _ = lab.build(profiles)
     fam: dict[str, set[str]] = {}
     for s in samples:
         fam.setdefault(s["scenario_family"], set()).add(s["split"])
@@ -38,7 +40,8 @@ def test_no_split_leakage_by_family():
 
 
 def test_nothing_claims_human_verified():
-    samples, exams = lab.build(_profiles())
+    profiles = _profiles()
+    samples, exams = lab.build(profiles)
     assert all(not r["human_verified"] for r in samples + exams)
 
 
@@ -47,4 +50,4 @@ def test_reported_metrics_are_flagged_synthetic():
     assert m["human_verified_count"] == 0
     assert m["heads"] == 42
     assert "합성" in m["disclaimer"]
-    assert {"val", "internal_test", "mock_exam"} <= set(m["metrics"])
+    assert {"val","internal_test","mock_exam"} <= set(m["metrics"])

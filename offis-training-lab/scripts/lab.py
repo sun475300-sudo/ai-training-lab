@@ -20,6 +20,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OFFIS_COMMIT = "96dd195a35db7e0ef10247ca33936b4161d243ce"
 SRC_URL = f"https://raw.githubusercontent.com/sun475300-sudo/offis/{OFFIS_COMMIT}/src/agent/Directory.ts"
+DIR_SHA256 = "57188bcae43b5e2633f99c130518af0d474a05a4058a71bbfc4be91bdeed6498"
 
 # 사용자가 준 번호 1~42 순서 그대로. role_id → 독립 모의 시험 질문
 MOCK = {
@@ -191,13 +192,22 @@ def keyword_baseline(rows, profiles):
     return {"n": len(rows), "top1_acc": round(hit / len(rows), 4)}
 
 
-def main(src: str | None) -> None:
-    path = pathlib.Path(src) if src else ROOT / "data" / "Directory.ts"
+def directory_text(path: pathlib.Path | None = None) -> str:
+    """Offis Directory.ts 스냅샷을 읽는다. 없으면 고정 커밋에서 받아 SHA-256을 확인한다."""
+    path = path or ROOT / "data" / "Directory.ts"
     if not path.exists():
         import urllib.request
         path.parent.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(SRC_URL, path)
     text = path.read_text(encoding="utf-8")
+    sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    if sha != DIR_SHA256:
+        raise SystemExit(f"Directory.ts 스냅샷 불일치: {sha} (기대 {DIR_SHA256})")
+    return text
+
+
+def main(src: str | None) -> None:
+    text = directory_text(pathlib.Path(src) if src else None)
     profiles = parse_profiles(text)
     ids = [p["role_id"] for p in profiles]
     assert len(profiles) == 42 and set(ids) == set(MOCK), f"42 ID 불일치: {len(profiles)}"
@@ -233,9 +243,11 @@ def main(src: str | None) -> None:
     (side / "metrics.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     with (side / "confusion_matrix_exam.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["true\\pred"] + ids + ["미분류"])
+        w.writerow(["true", "pred", "count"])  # 희소 형식: 0이 아닌 칸만
         for i, rid in enumerate(ids):
-            w.writerow([rid] + list(res["mock_exam"]["_cm"][i]))
+            for j, n in enumerate(res["mock_exam"]["_cm"][i]):
+                if n:
+                    w.writerow([rid, "미분류" if j == 42 else ids[j], int(n)])
     for k in ("val", "internal_test", "mock_exam", "mock_exam_no_threshold"):
         m = res[k]
         print(f"{k:14s} n={m['n']} top1={m['top1_acc']} top3={m['top3_acc']} macroF1={m['macro_f1']} abstain={m['abstain']}")
