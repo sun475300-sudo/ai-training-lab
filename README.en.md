@@ -49,6 +49,23 @@ You can also choose how they learn.
 
 The program saves after every generation, when you pause and when you close the window. You can continue next time.
 
+## Run on Linux with a CPU
+
+From the repository root, create a Python 3.12 virtual environment. Skip this step if the dependencies are already installed.
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install 'torch==2.8.0+cpu' --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+```
+
+On a desktop, run `.venv/bin/python main.py gui` to open the window. On a headless server, try this Korean typing experiment.
+
+```bash
+.venv/bin/python main.py compare --game typing --characters 4 --gens 40 --seeds 3
+```
+
+Each method runs for 40 generations with three different seeds. Open `results/compare.html` to compare the learning curves. To resume on another computer, close the app and copy both `results/` and `checkpoints/` together.
+
 ## See the results
 
 ![The results screen: run comparison, accuracy graph, types of mistakes and history](docs/images/results.png)
@@ -101,8 +118,16 @@ These are long training runs with 64 characters (average of 3 runs; 3,000 genera
 Run `run.bat` once, then:
 
 ```powershell
-.venv\Scripts\python -m pytest
+.\.venv\Scripts\python -m pytest
 ```
+
+On a headless Linux machine, run the full test suite with the following command.
+
+```bash
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy .venv/bin/python -m pytest -q
+```
+
+With CPU-only PyTorch 2.8.0, the three `test_cuda_path_never_mixes_devices` cases fail when moving tensors to a simulated CUDA device. CPU training and GUI tests can run in this environment.
 
 ## License
 

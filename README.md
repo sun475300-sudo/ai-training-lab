@@ -49,6 +49,23 @@
 
 세대가 끝날 때, 일시정지할 때, 창을 닫을 때 자동으로 저장합니다. 다음에 열면 이어서 학습할 수 있습니다.
 
+## Linux에서 CPU로 실행하기
+
+저장소 루트에서 Python 3.12로 가상환경을 만듭니다. 이미 의존성을 설치했다면 이 단계는 건너뛰세요.
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install 'torch==2.8.0+cpu' --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+```
+
+데스크톱에서는 `.venv/bin/python main.py gui`로 창을 엽니다. 화면이 없는 서버에서는 다음 명령으로 한글 타자 학습 방식을 비교할 수 있습니다.
+
+```bash
+.venv/bin/python main.py compare --game typing --characters 4 --gens 40 --seeds 3
+```
+
+각 방식으로 40세대씩 3회 학습합니다. 비교 그래프는 `results/compare.html`에서 열 수 있습니다. 학습을 다른 컴퓨터에서 이어가려면 앱을 닫고 `results/`와 `checkpoints/`를 함께 복사하세요.
+
 ## 결과 보기
 
 ![결과 화면. 실행별 비교, 정답률 그래프, 실패 유형, 세대별 기록](docs/images/results.png)
@@ -101,8 +118,16 @@
 `run.bat`을 한 번 실행한 뒤 입력합니다.
 
 ```powershell
-.venv\Scripts\python -m pytest
+.\.venv\Scripts\python -m pytest
 ```
+
+Linux에서 화면 없이 전체 테스트를 실행하려면 다음 명령을 사용하세요.
+
+```bash
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy .venv/bin/python -m pytest -q
+```
+
+CPU 전용 PyTorch 2.8.0에서는 가상 CUDA 장치를 사용하는 `test_cuda_path_never_mixes_devices` 3건이 장치 변환 단계에서 실패합니다. CPU 학습과 화면 테스트는 이 환경에서 실행할 수 있습니다.
 
 ## 라이선스
 
