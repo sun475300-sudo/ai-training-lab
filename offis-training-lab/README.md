@@ -10,14 +10,16 @@ Offis `Directory.ts`의 42개 직무 프로필을 기준으로 한 **업무 분�
 
 | 경로 | 내용 |
 |---|---|
-| `data/Directory.ts` | Offis main 커밋 `96dd195`의 원본 스냅샷 (SHA-256 `57188bca…`) |
 | `scripts/lab.py` | 42직무 파싱 → 합성 샘플 → 42헤드 로지스틱 → 평가 (한 파일) |
-| `results/metrics.json` | 전체 지표, recall 0인 직무 목록, 기준선 비교 |
-| `results/confusion_matrix_exam.csv` | 모의 시험 혼동행렬 (마지막 열=미분류) |
+| `results/metrics.json` | 전체 지표와 직무별 precision/recall, 기준선 비교 (`lab.py` 재실행 시 같은 수치 확인됨) |
+| `results/confusion_matrix_exam.csv` | 모의 시험 혼동행렬, 희소 형식 (true,pred,count). 실행 시 생성 |
 | `tests/test_lab.py` | 42 ID 일치, 모의 시험 봉인, split 누수 없음, human_verified 0건 |
 | `requirements.txt` | numpy, scikit-learn |
 
-실행: `python scripts/lab.py` (Directory.ts가 없으면 고정 커밋에서 내려받음) → `python -m pytest -q`
+실행: `python scripts/lab.py` → `python -m pytest -q`
+
+Offis `Directory.ts`는 Offis main 커밋 `96dd195`에서 고정해서 받아 SHA-256(`57188bca…`)을 검사합니다.
+스냅샷 파일을 저장소에 두지 않으므로 첫 실행·첫 테스트 때 네트워크가 필요합니다.
 
 ## 설계
 
