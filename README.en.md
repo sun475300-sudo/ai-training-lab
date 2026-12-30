@@ -127,7 +127,7 @@ On a headless Linux machine, run the full test suite with the following command.
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy .venv/bin/python -m pytest -q
 ```
 
-With CPU-only PyTorch 2.8.0, the three `test_cuda_path_never_mixes_devices` cases fail when moving tensors to a simulated CUDA device. CPU training and GUI tests can run in this environment.
+`test_cuda_path_never_mixes_devices` uses simulated CUDA tensors to check device placement during training, evaluation and checkpointing without a GPU. Verifying numerical results and speed on a GPU requires a CUDA environment.
 
 ## License
 

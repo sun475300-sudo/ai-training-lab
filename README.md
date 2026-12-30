@@ -127,7 +127,7 @@ Linux에서 화면 없이 전체 테스트를 실행하려면 다음 명령을 �
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy .venv/bin/python -m pytest -q
 ```
 
-CPU 전용 PyTorch 2.8.0에서는 가상 CUDA 장치를 사용하는 `test_cuda_path_never_mixes_devices` 3건이 장치 변환 단계에서 실패합니다. CPU 학습과 화면 테스트는 이 환경에서 실행할 수 있습니다.
+`test_cuda_path_never_mixes_devices`는 GPU 없이도 가상 CUDA 텐서로 학습·평가·저장 과정의 장치 배치를 검사합니다. 실제 GPU의 연산 결과와 속도는 CUDA 환경에서 별도로 확인해야 합니다.
 
 ## 라이선스
 

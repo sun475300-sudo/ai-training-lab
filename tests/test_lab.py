@@ -2,7 +2,7 @@ import csv
 
 import pytest
 import torch
-from torch._subclasses.fake_tensor import FakeTensorMode
+from torch._subclasses.fake_tensor import FakeTensor, FakeTensorMode
 
 from app.system import parse_nvidia_smi
 from games import piano
@@ -154,15 +154,35 @@ def test_parse_nvidia_smi():
 def test_cuda_path_never_mixes_devices(monkeypatch, method):
     """GPU 없이 가상 CUDA 텐서로 학습 경로를 따라간다. CPU 텐서가 섞이면 실패한다.
     역전파는 실제 CUDA가 있어야 해서 빈 기울기로 대신하며, 속도와 값은 확인하지 못한다."""
-    piano.problems()  # 실제 값으로 미리 만들어 둔다
-    monkeypatch.setattr(torch.Tensor, "item", lambda self: 0.12)  # 가상 텐서에는 값이 없다
-    with FakeTensorMode(allow_non_fake_inputs=True):
-        t = Trainer(method, 3, 1, "cuda")
-        monkeypatch.setattr(torch.Tensor, "backward",
+    # 캐시된 실제 CPU 텐서에 바로 .to("cuda")를 호출하면 실제 장치 초기화를 시도한다.
+    mode = FakeTensorMode()
+    problems = tuple(mode.from_tensor(x) for x in piano.problems())
+    monkeypatch.setattr(piano, "problems", lambda: problems)
+    monkeypatch.setattr(FakeTensor, "item", lambda self: 0.12)  # 가상 텐서에는 값이 없다
+
+    # PyTorch 2.8에서 []와 ~의 Python 바인딩은 가상 연산 전에 CUDA 장치를 선택한다.
+    # 같은 연산을 디스패처로 직접 보내 FakeTensor의 장치 검사를 유지한다.
+    getitem = FakeTensor.__getitem__
+
+    def fake_index(x, key):
+        if x.is_cuda:
+            if isinstance(key, torch.Tensor):
+                return torch.ops.aten.index.Tensor(x, [key])
+            if isinstance(key, tuple) and len(key) == 2 and key[0] == slice(None) and isinstance(key[1], int):
+                return x.select(1, key[1])
+        return getitem(x, key)
+
+    monkeypatch.setattr(FakeTensor, "__getitem__", fake_index)
+    monkeypatch.setattr(FakeTensor, "__invert__", lambda x: torch.bitwise_not(x))
+    # 장치 번호 조회와 실제 CUDA 역전파 그래프 생성을 피한다.
+    with mode, torch.no_grad():
+        t = Trainer(method, 3, 1, "cuda:0")
+        monkeypatch.setattr(FakeTensor, "backward",
                             lambda self: [setattr(p, "grad", torch.zeros_like(p)) for p in t.params])
         t.step()
         t.step()
-        assert t.counts.device.type == t.params[0].device.type == t.last[1].device.type == "cuda"
+        for tensor in (t.train_set, t.train_images, t.counts, *t.params, *t.last):
+            assert tensor.device == torch.device("cuda:0")
         assert t.evaluate().device.type == "cpu"
         assert t.state()["counts"].device.type == "cpu"
 
