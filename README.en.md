@@ -66,6 +66,17 @@ On a desktop, run `.venv/bin/python main.py gui` to open the window. On a headle
 
 Each method runs for 40 generations with three different seeds. Open `results/compare.html` to compare the learning curves. To resume on another computer, close the app and copy both `results/` and `checkpoints/` together.
 
+## View learning history from Offis
+
+After every recorded generation the Lab also writes a summary of recent runs to `results/lab-status.json`. **업무 대시보드 → 업무 → AI Training Lab 기록** in [Offis](../offis) reads only that file and lists the runs. Offis cannot start or change training.
+
+```bash
+.venv/bin/python main.py status
+.venv/bin/python main.py status --offis http://127.0.0.1:3000
+```
+
+The first command prints the current status file. With `--offis` it also checks Offis's local server status. Non-local addresses are rejected. For the Offis side, see the Offis README section on viewing AI Training Lab history.
+
 ## See the results
 
 ![The results screen: run comparison, accuracy graph, types of mistakes and history](docs/images/results.png)
