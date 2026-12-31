@@ -59,6 +59,7 @@ def test_publish_leaves_no_temp_files(tmp_path):
 @pytest.mark.parametrize("url", [
     "http://example.com", "https://127.0.0.1:3000", "http://127.0.0.1:3000/path",
     "file:///etc/passwd", "ftp://127.0.0.1", "not a url",
+    "http://user@127.0.0.1:3000", "http://user:pw@127.0.0.1:3000", "http://127.0.0.1:3000/?x=1", "http://127.0.0.1:3000/#top",
 ])
 def test_only_local_http_offis_addresses_are_accepted(url):
     with pytest.raises(ValueError):

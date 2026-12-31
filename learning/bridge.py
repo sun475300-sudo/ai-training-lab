@@ -81,7 +81,8 @@ def local_offis_url(url):
     if not url:
         return None
     parts = urlsplit(url)
-    if parts.scheme != "http" or parts.hostname not in LOCAL_HOSTS or parts.path not in ("", "/"):
+    if (parts.scheme != "http" or parts.hostname not in LOCAL_HOSTS or parts.path not in ("", "/")
+            or parts.username is not None or parts.password is not None or parts.query or parts.fragment):
         raise ValueError("Offis 주소는 http://127.0.0.1:<포트> 형식의 로컬 주소만 쓸 수 있습니다.")
     return f"{parts.scheme}://{parts.netloc}"
 
