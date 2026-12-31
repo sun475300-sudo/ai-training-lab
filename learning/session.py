@@ -277,7 +277,7 @@ class Session:
         self.save()
         try:
             bridge.publish(self.store)  # Offis가 읽는 상태 파일. 실패해도 학습 기록은 남는다.
-        except OSError:
+        except Exception:  # 상태 파일 쪽 오류가 학습 기록 저장을 막지 않게 넓게 잡는다.
             pass
 
     def _add_scores(self, row):
