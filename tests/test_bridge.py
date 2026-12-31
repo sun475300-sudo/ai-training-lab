@@ -102,7 +102,7 @@ def test_offis_status_reads_only_the_public_status_fields(tmp_path):
     assert result == {"reachable": True, "configured": True, "provider": "openai", "model": "m"}
 
 
-def test_offis_status_does_not_raise_on_failure():
+def test_offis_status_reports_unreachable_instead_of_raising():
     result = bridge.offis_status("http://127.0.0.1:1", timeout=0.5)
     assert result["reachable"] is False
     assert "error" in result
