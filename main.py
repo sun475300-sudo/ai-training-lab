@@ -17,7 +17,7 @@ def show_error(message):
 
 def main():
     p = argparse.ArgumentParser(description="AI Training Lab")
-    p.add_argument("command", nargs="?", choices=("gui", "compare", "bench", "evaluate"), default="gui")
+    p.add_argument("command", nargs="?", choices=("gui", "compare", "bench", "evaluate", "status"), default="gui")
     p.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     p.add_argument("--gens", type=int, help="세대 수 (기본 100, bench는 20)")
     p.add_argument("--game", choices=("piano", "typing", "2048"), default="piano", help="compare와 bench에서 쓸 과제")
@@ -25,6 +25,7 @@ def main():
     p.add_argument("--seeds", type=int, default=3, help="compare의 독립 실험 횟수")
     p.add_argument("--run", type=int, help="evaluate에서 다시 채점할 실행 번호")
     p.add_argument("--repeats", type=int, default=5, help="evaluate의 반복 횟수")
+    p.add_argument("--offis", help="status에서 연결을 확인할 Offis 로컬 주소 (예: http://127.0.0.1:3000)")
     a = p.parse_args()
     if a.gens is None:
         a.gens = 20 if a.command == "bench" else 100
@@ -52,10 +53,18 @@ def main():
 
 def run(a):
     from learning.session import Store
+    from learning import bridge
     store = Store()
     if a.command != "gui" and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    if a.command == "bench":
+    if a.command == "status":
+        import json
+        try:
+            report = bridge.report(store, a.offis)
+        except ValueError as e:
+            sys.exit(str(e))
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    elif a.command == "bench":
         from learning.bench import bench
         bench(store, a.game, a.gens)
     elif a.command == "evaluate":

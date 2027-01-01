@@ -66,6 +66,17 @@ python3.12 -m venv .venv
 
 각 방식으로 40세대씩 3회 학습합니다. 비교 그래프는 `results/compare.html`에서 열 수 있습니다. 학습을 다른 컴퓨터에서 이어가려면 앱을 닫고 `results/`와 `checkpoints/`를 함께 복사하세요.
 
+## Offis에서 학습 기록 보기
+
+한 세대를 기록할 때마다 `results/lab-status.json`에 최근 실행 요약을 씁니다. [Offis](../offis)의 **업무 대시보드 → 업무 → AI Training Lab 기록**은 이 파일만 읽어 실행 목록을 보여 줍니다. Offis는 학습을 시작하거나 바꾸지 않습니다.
+
+```bash
+.venv/bin/python main.py status
+.venv/bin/python main.py status --offis http://127.0.0.1:3000
+```
+
+첫 명령은 지금 상태 파일 내용을, `--offis`를 붙이면 Offis 로컬 서버의 공개 설정 상태까지 함께 출력합니다. 외부 주소는 거부합니다. Offis 쪽 설정은 Offis README의 ‘AI Training Lab 기록 보기’를 참고하세요.
+
 ## 결과 보기
 
 ![결과 화면. 실행별 비교, 정답률 그래프, 실패 유형, 세대별 기록](docs/images/results.png)

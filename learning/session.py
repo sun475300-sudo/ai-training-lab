@@ -10,6 +10,7 @@ import torch
 
 from games import GAMES, METHOD_NAMES
 from learning.trainer import create, restore
+from learning import bridge
 
 # 실행 파일로 묶으면 기록을 실행 파일 옆에 둔다. 그래야 폴더째 옮길 수 있다.
 ROOT = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
@@ -274,6 +275,10 @@ class Session:
         self._add_scores((evals[:, num] / evals[:, den]).tolist())
         t.gen, t.step_in_gen, t.counts = gen, 0, torch.zeros_like(t.counts)
         self.save()
+        try:
+            bridge.publish(self.store)  # Offis가 읽는 상태 파일. 실패해도 학습 기록은 남는다.
+        except Exception:  # 상태 파일 쪽 오류가 학습 기록 저장을 막지 않게 넓게 잡는다.
+            pass
 
     def _add_scores(self, row):
         self.scores = row  # 캐릭터별 현재 평가 정답률
