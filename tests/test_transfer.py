@@ -71,7 +71,7 @@ def test_cancel_and_lock(tmp_path, monkeypatch):
     store.db.close()
 
 
-@pytest.mark.parametrize("fault", ["missing", "corrupt", "wrong", "path", "db"])
+@pytest.mark.parametrize("fault", ["missing", "empty", "truncated", "wrong", "path", "db"])
 def test_invalid_archive(tmp_path, fault):
     pc, src = tmp_path / "pc", tmp_path / "src"
     make(src)
@@ -82,10 +82,13 @@ def test_invalid_archive(tmp_path, fault):
         z.write(transfer.checkpoint(src, 1), "checkpoints/run_1.pt")
         if fault != "missing":
             data = transfer.checkpoint(src, 1 if fault == "wrong" else 2).read_bytes()
-            z.writestr("checkpoints/run_2.pt", b"" if fault == "corrupt" else data)
+            data = {"empty": b"", "truncated": data[:len(data) // 2]}.get(fault, data)
+            z.writestr("checkpoints/run_2.pt", data)
         if fault == "path":
             z.writestr("../escape", "bad")
-    with pytest.raises((ValueError, EOFError, transfer.sqlite3.DatabaseError)):
+    # 빈 저장본에서 나는 예외는 PyTorch 버전마다 다르므로, 번호가 적힌 안내로 바뀌는지 본다.
+    message = "#2 저장본 손상" if fault in ("empty", "truncated") else None
+    with pytest.raises((ValueError, transfer.sqlite3.DatabaseError), match=message):
         transfer.merge(archive, pc, apply=True)
     assert not pc.exists()
     assert not (tmp_path / "escape").exists()

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import os
+import pickle
 import shutil
 import sqlite3
 import tempfile
@@ -63,7 +64,10 @@ def fingerprint(db, root, run, validate=False):
             digest.update(block)
     if validate:
         require(count and count % n == 0, f"#{number} 기록 불완전")
-        saved = torch.load(path, map_location="cpu", weights_only=True)
+        try:
+            saved = torch.load(path, map_location="cpu", weights_only=True)
+        except (EOFError, RuntimeError, pickle.UnpicklingError) as error:
+            raise ValueError(f"#{number} 저장본 손상") from error
         state = saved["trainer"]
         gen = count // n - 1
         require((state.get("game", "piano"), state["method"], state["n"], state["seed"], state["gen"]) ==
