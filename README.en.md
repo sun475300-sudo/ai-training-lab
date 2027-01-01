@@ -84,6 +84,10 @@ On the **결과** (Results) screen you can compare runs, see common mistakes and
 
 The [user guide](docs/사용설명서.md) (Korean) explains everything in detail.
 
+## Merge PC and cloud runs
+
+Close the training app and run `transfer.bat` on Windows. Choose **1** to import a ZIP, **2** to export, or **3** to resume by run ID. Review the ID mapping and enter `YES` to back up existing runs and merge. Only import trusted archives you created. On Linux, use `.venv/bin/python training_transfer.py`. [Transfer and recovery guide (Korean)](docs/학습기록-병합.md)
+
 ## Measured results
 
 These are long training runs with 64 characters (average of 3 runs; 3,000 generations for piano and typing, 1,000 for 2048). Conditions and original records are in [PR 1](https://github.com/sun475300-sudo/ai-training-lab/pull/1).
